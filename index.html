@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mercado Vivo — Mercados y Ferias Locales</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- =====================================================================
+       ENCABEZADO GLOBAL Y NAVEGACIÓN ENTRE LOS 3 SEGMENTOS
+       Principios HCI: Navegación enfocada, Consistencia, Jerarquía visual
+       ===================================================================== -->
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🥬</span>
+        <div>
+          <h1 class="brand-title">Mercado Vivo</h1>
+          <p class="brand-subtitle">Mercados y ferias locales cerca de ti</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Selector de interfaz por segmento">
+        <button
+          type="button"
+          class="nav-tab is-active"
+          id="tab-planificadores"
+          data-target="view-planificadores"
+          aria-controls="view-planificadores"
+          aria-selected="true"
+        >
+          <span aria-hidden="true">🗺️</span> Planificadores
+        </button>
+        <button
+          type="button"
+          class="nav-tab"
+          id="tab-exploradores"
+          data-target="view-exploradores"
+          aria-controls="view-exploradores"
+          aria-selected="false"
+        >
+          <span aria-hidden="true">🧺</span> Exploradores
+        </button>
+        <button
+          type="button"
+          class="nav-tab"
+          id="tab-asistencia"
+          data-target="view-asistencia"
+          aria-controls="view-asistencia"
+          aria-selected="false"
+        >
+          <span aria-hidden="true">🤝</span> Asistencia Digital
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Notificación flotante de estado (Usabilidad: Visibilidad del estado) -->
+  <div id="toast-region" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <main class="container main-content" id="main-content">
+    <!-- ===================================================================
+         INTERFAZ 1: COMPRADORES PLANIFICADORES
+         Estructura: Sidebar izquierdo de filtros + Feed derecho de filas
+         =================================================================== -->
+    <section
+      id="view-planificadores"
+      class="segment-view is-active"
+      aria-labelledby="heading-planificadores"
+    >
+      <div class="plan-layout">
+        <!-- COLUMNA IZQUIERDA: PANEL LATERAL DE BÚSQUEDA Y FILTROS -->
+        <aside class="panel plan-sidebar" aria-label="Panel de filtros de mercados">
+          <div class="sidebar-intro">
+            <span class="segment-badge">Segmento 1 · Planificadores</span>
+            <h2 id="heading-planificadores">Planifica tu visita</h2>
+            <p>Filtra por cercanía, horario real y presupuesto antes de salir.</p>
+          </div>
+
+          <button type="button" class="btn btn-accent btn-full" id="btn-abierto-ahora">
+            🕒 Ver abiertos ahora
+          </button>
+
+          <form class="sidebar-form" id="form-buscar-mercados">
+            <div class="field">
+              <label for="buscar-mercado-input">Buscar mercado o puesto</label>
+              <input
+                type="search"
+                id="buscar-mercado-input"
+                placeholder="Ej. San Miguel, frutas..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field">
+              <label for="filtro-ubicacion">Ubicación / Distancia</label>
+              <select id="filtro-ubicacion">
+                <option value="todas">Todas las distancias</option>
+                <option value="cerca">Muy cerca (hasta 1 km)</option>
+                <option value="media">Zona media (1 a 3 km)</option>
+                <option value="lejos">Más de 3 km</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filtro-horario">Horario de atención</label>
+              <select id="filtro-horario">
+                <option value="todos">Cualquier horario</option>
+                <option value="abierto">Abierto ahora</option>
+                <option value="manana">Turno mañana (6:00 - 13:00)</option>
+                <option value="tarde">Turno tarde (13:00 - 20:00)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filtro-presupuesto">Presupuesto estimado</label>
+              <select id="filtro-presupuesto">
+                <option value="todos">Todos los presupuestos</option>
+                <option value="economico">Económico (S/ 20 - S/ 50)</option>
+                <option value="medio">Medio (S/ 50 - S/ 100)</option>
+                <option value="amplio">Amplio (Más de S/ 100)</option>
+              </select>
+            </div>
+
+            <div class="sidebar-buttons">
+              <button type="submit" class="btn btn-accent btn-full" id="btn-buscar-mercados">
+                🔍 Buscar mercados
+              </button>
+              <button type="button" class="btn btn-outline btn-full" id="btn-ia-mercados">
+                ✨ Pedir recomendación IA
+              </button>
+              <button type="button" class="btn btn-ghost btn-full" id="btn-limpiar-filtros-m">
+                Limpiar filtros
+              </button>
+            </div>
+          </form>
+        </aside>
+
+        <!-- COLUMNA DERECHA: RECOMENDACIÓN IA + LISTADO HORIZONTAL DE MERCADOS -->
+        <div class="plan-main">
+          <aside class="ai-card" id="ai-planificadores-box" aria-live="polite">
+            <div class="ai-header">
+              <span class="ai-tag">✨ Sugerido por IA</span>
+              <button type="button" class="btn-link" id="btn-why-ia-m">¿Por qué veo esto?</button>
+            </div>
+            <p id="ai-planificadores-text" class="ai-text">
+              Basado en distancia cercana, horario activo y presupuesto económico, te recomendamos <strong>Mercado San Miguel</strong> (a 650 m, abierto hasta las 8:00 pm).
+            </p>
+            <p id="ai-planificadores-why" class="ai-why" hidden>
+              Criterios usados: distancia menor a 1 km, puestos abiertos ahora y rango de precios económico. Puedes cambiar cualquier filtro o rechazar esta sugerencia.
+            </p>
+            <div class="ai-controls">
+              <button type="button" class="btn btn-accent btn-sm" id="btn-aceptar-ia-m">
+                ✔ Aceptar y filtrar
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-otra-ia-m">
+                ↻ Ver otra opción
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-rechazar-ia-m">
+                ✕ Rechazar (buscar manual)
+              </button>
+            </div>
+          </aside>
+
+          <div class="results-bar">
+            <p id="contador-mercados" class="results-count">Mostrando 4 mercados disponibles</p>
+          </div>
+
+          <div id="lista-mercados" class="market-rows-list" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         INTERFAZ 2: COMPRADORES EXPLORADORES
+         Estructura: Categorías arriba + Lista izquierda + Catálogo derecha + IA
+         =================================================================== -->
+    <section
+      id="view-exploradores"
+      class="segment-view"
+      aria-labelledby="heading-exploradores"
+      hidden
+    >
+      <div class="explorer-topbar">
+        <div>
+          <span class="segment-badge">Segmento 2 · Exploradores</span>
+          <h2 id="heading-exploradores">Catálogo fresco y lista inteligente</h2>
+        </div>
+
+        <div class="category-bar" role="group" aria-label="Filtrar por categoría de producto">
+          <button type="button" class="chip is-active" data-cat="todos">Todos</button>
+          <button type="button" class="chip" data-cat="Frutas">🍎 Frutas</button>
+          <button type="button" class="chip" data-cat="Verduras">🥦 Verduras</button>
+          <button type="button" class="chip" data-cat="Carnes">🍗 Carnes</button>
+          <button type="button" class="chip" data-cat="Lácteos">🧀 Lácteos</button>
+          <button type="button" class="chip" data-cat="Temporada">🌟 Temporada</button>
+        </div>
+      </div>
+
+      <div class="explorer-split">
+        <!-- LISTA DE COMPRAS EDITABLE (IZQUIERDA) -->
+        <aside class="panel shopping-list-panel" aria-labelledby="heading-lista-compras">
+          <div class="list-header">
+            <h3 id="heading-lista-compras">🛒 Mi lista editable</h3>
+            <span class="count-pill" id="lista-cantidad-badge">0 ítems</span>
+          </div>
+
+          <ul id="lista-compras-items" class="shopping-list">
+            <li class="empty-msg">Tu lista está vacía. Selecciona productos del catálogo o de las sugerencias IA.</li>
+          </ul>
+
+          <div class="list-summary">
+            <div class="total-row">
+              <span>Total estimado:</span>
+              <strong id="lista-total">S/ 0.00</strong>
+            </div>
+            <div class="list-actions">
+              <button type="button" class="btn btn-accent btn-full" id="btn-confirmar-lista">
+                ✔ Guardar lista para mi visita
+              </button>
+              <button type="button" class="btn btn-ghost btn-full" id="btn-vaciar-lista">
+                🗑️ Vaciar lista
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- CATÁLOGO + RECOMENDACIONES IA (DERECHA) -->
+        <div class="explorer-main-column">
+          <div id="catalogo-productos" class="products-horizontal-grid" aria-live="polite"></div>
+
+          <aside class="ai-card explorer-ai-panel" id="ai-exploradores-box" aria-live="polite">
+            <div class="ai-header">
+              <span class="ai-tag">✨ Recomendaciones inteligentes de temporada (IA)</span>
+              <button type="button" class="btn-link" id="btn-why-ia-e">¿Por qué veo esto?</button>
+            </div>
+
+            <div class="ai-prefs">
+              <label for="ia-gusto">Tu gusto:</label>
+              <select id="ia-gusto">
+                <option value="saludable">Frutas y verduras frescas</option>
+                <option value="ahorro">Ofertas de temporada</option>
+                <option value="proteina">Carnes y lácteos locales</option>
+              </select>
+
+              <label for="ia-presupuesto-e">Presupuesto máx.: <strong id="ia-presupuesto-val">S/ 45</strong></label>
+              <input type="range" id="ia-presupuesto-e" min="15" max="100" step="5" value="45" />
+            </div>
+
+            <p id="ai-exploradores-why" class="ai-why" hidden>
+              La IA selecciona productos frescos de temporada dentro de tu presupuesto y preferencia elegida. Tú decides cuáles agregar o descartar.
+            </p>
+
+            <div id="ai-exploradores-grid" class="ai-recs-grid"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         INTERFAZ 3: COMPRADORES QUE NECESITAN ASISTENCIA DIGITAL
+         Estructura: Quiosco 2 columnas (Guía izquierda / Acción grande derecha)
+         =================================================================== -->
+    <section
+      id="view-asistencia"
+      class="segment-view assisted-view"
+      aria-labelledby="heading-asistencia"
+      hidden
+    >
+      <div class="kiosk-layout">
+        <!-- COLUMNA IZQUIERDA: PROGRESO VERTICAL + ASISTENTE VIRTUAL IA -->
+        <aside class="kiosk-guide-column">
+          <div class="kiosk-header-card">
+            <span class="segment-badge">Segmento 3 · Asistencia Digital</span>
+            <h2 id="heading-asistencia">Pedido fácil en 3 pasos</h2>
+            <p class="guest-pill">👤 Modo Invitado Activo (sin registro)</p>
+          </div>
+
+          <ol class="stepper-vertical" aria-label="Progreso del pedido">
+            <li class="step-item is-current" id="stepper-1">
+              <span class="step-num">1</span>
+              <span class="step-label">Elegir producto</span>
+            </li>
+            <li class="step-item" id="stepper-2">
+              <span class="step-num">2</span>
+              <span class="step-label">Confirmar cantidad</span>
+            </li>
+            <li class="step-item" id="stepper-3">
+              <span class="step-num">3</span>
+              <span class="step-label">Revisar pedido</span>
+            </li>
+          </ol>
+
+          <div class="assistant-box" aria-live="polite">
+            <div class="assistant-header">
+              <span class="ai-tag">🤖 Asistente Virtual (IA)</span>
+            </div>
+            <p id="asistente-mensaje" class="assistant-message">
+              <strong>Paso 1 de 3:</strong> Toca el botón rojo <em>"Elegir este producto"</em> en el alimento que quieras comprar hoy.
+            </p>
+            <div class="assistant-stack-actions">
+              <button type="button" class="btn btn-secondary btn-lg-sm btn-full" id="btn-voz-asistente">
+                🔊 Escuchar instrucción
+              </button>
+              <button type="button" class="btn btn-outline btn-lg-sm btn-full" id="btn-sugerencia-asistente">
+                💡 Sugerirme un producto popular
+              </button>
+              <button type="button" class="btn btn-ghost btn-lg-sm btn-full" id="btn-ayuda-humana">
+                📞 Hablar con una persona
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- COLUMNA DERECHA: ÁREA PRINCIPAL DE ACCIÓN PASO A PASO -->
+        <div class="kiosk-work-column">
+          <div id="asistencia-feedback" class="confirm-banner" role="status" aria-live="polite" hidden></div>
+
+          <div id="paso-1" class="step-panel">
+            <h3 class="step-title">Paso 1: Elige un producto</h3>
+            <div id="productos-asistidos" class="assisted-products-grid"></div>
+          </div>
+
+          <div id="paso-2" class="step-panel" hidden>
+            <h3 class="step-title">Paso 2: Confirma la cantidad</h3>
+            <div class="quantity-card">
+              <p class="selected-product-label">
+                Producto elegido: <strong id="paso2-producto-nombre">—</strong>
+                (<span id="paso2-producto-precio">S/ 0.00</span> c/u)
+              </p>
+
+              <div class="qty-control-large" role="group" aria-label="Control de cantidad">
+                <button type="button" class="btn btn-secondary btn-qty-lg" id="btn-menos-qty">
+                  − Quitar 1
+                </button>
+                <span id="paso2-cantidad" class="qty-display" aria-live="polite">1</span>
+                <button type="button" class="btn btn-secondary btn-qty-lg" id="btn-mas-qty">
+                  + Agregar 1
+                </button>
+              </div>
+
+              <p class="subtotal-large">
+                Subtotal: <strong id="paso2-subtotal">S/ 0.00</strong>
+              </p>
+            </div>
+          </div>
+
+          <div id="paso-3" class="step-panel" hidden>
+            <h3 class="step-title">Paso 3: Revisa y confirma tu pedido</h3>
+            <div class="review-card">
+              <dl class="review-list">
+                <div>
+                  <dt>Producto:</dt>
+                  <dd id="paso3-producto">—</dd>
+                </div>
+                <div>
+                  <dt>Cantidad:</dt>
+                  <dd id="paso3-cantidad">—</dd>
+                </div>
+                <div>
+                  <dt>Total a pagar al recoger:</dt>
+                  <dd id="paso3-total" class="review-total">S/ 0.00</dd>
+                </div>
+                <div>
+                  <dt>Punto de recojo:</dt>
+                  <dd>Mercado San Miguel — Puesto 12 (Efectivo o Yape)</dd>
+                </div>
+              </dl>
+
+              <div id="confirmacion-final-box" class="final-confirm-box" hidden>
+                <p><strong>¿Seguro que deseas enviar este pedido?</strong></p>
+                <div class="final-confirm-buttons">
+                  <button type="button" class="btn btn-accent btn-large" id="btn-si-enviar">
+                    ✔ Sí, enviar pedido
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-large" id="btn-no-revisar">
+                    ← No, quiero revisar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="assisted-controls">
+            <button type="button" class="btn btn-secondary btn-large" id="btn-paso-anterior" disabled>
+              ← Corregir paso anterior
+            </button>
+            <button type="button" class="btn btn-accent btn-large" id="btn-paso-siguiente">
+              Continuar →
+            </button>
+            <button type="button" class="btn btn-danger-outline btn-large" id="btn-cancelar-pedido">
+              ✕ Cancelar pedido
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <p><strong>Mercado Vivo</strong> · Plataforma de mercados y ferias locales</p>
+      <p class="footer-note">Diseño centrado en el usuario (HCI) · Paleta 60-30-10: Blanco hueso, Verde hoja y Rojo</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
